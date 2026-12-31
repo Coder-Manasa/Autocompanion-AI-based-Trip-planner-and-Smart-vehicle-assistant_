@@ -1,6 +1,6 @@
 <div align="center">
 
-# ** AutoCompanion**
+# AutoCompanion
 
 **AI-Powered Trip Planner, Smart Vehicle Document Vault & Offline Route Optimizer**
 
