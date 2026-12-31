@@ -1,0 +1,3 @@
+# Exclude uploaded chat attachments and generated bundles from GitHub language stats
+public/assets/aistudio/** linguist-vendored
+server.js linguist-generated
