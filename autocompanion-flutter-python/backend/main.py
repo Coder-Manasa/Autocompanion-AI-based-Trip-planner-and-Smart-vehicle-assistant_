@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+from pathlib import Path
 from typing import Any, AsyncGenerator
 
 from dotenv import load_dotenv
@@ -22,7 +23,7 @@ from dijkstra import (
     format_duration,
 )
 
-load_dotenv()
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env", override=True)
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 ALLOWED_CURRENCIES = {"USD", "EUR", "GBP", "INR", "AUD", "CAD"}
@@ -44,10 +45,16 @@ app.add_middleware(
 )
 
 
+def _read_api_key() -> str:
+    return os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
+
+
 def get_gemini_client() -> genai.Client:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not configured in environment.")
+    api_key = _read_api_key()
+    if not api_key or api_key == "your_gemini_api_key_here":
+        raise RuntimeError(
+            "GEMINI_API_KEY is not configured in backend/.env. Replace the placeholder with a real key from https://aistudio.google.com/apikey."
+        )
     return genai.Client(api_key=api_key)
 
 
@@ -55,8 +62,10 @@ def classify_error(err: Exception) -> tuple[int, str]:
     msg = str(err) or "Unexpected server error."
     if "GEMINI_API_KEY is not configured" in msg:
         return 500, msg
-    if "PERMISSION_DENIED" in msg or "API_KEY_INVALID" in msg:
-        return 400, "Please check your GEMINI_API_KEY configuration."
+    if "API_KEY_INVALID" in msg:
+        return 400, "API_KEY_INVALID: Please check GEMINI_API_KEY in backend/.env (no spaces or quotes) and restart the Python server."
+    if "PERMISSION_DENIED" in msg:
+        return 403, f"PERMISSION_DENIED: Your API key lacks access to {MODEL_NAME}. Check key restrictions/API access in Google AI Studio. ({msg})"
     if "RESOURCE_EXHAUSTED" in msg or "429" in msg:
         return 429, "AI rate limit reached. Please wait a moment and try again."
     return 500, msg
@@ -206,8 +215,13 @@ DOCUMENT_EXTRACT_SCHEMA: dict[str, Any] = {
 
 
 @app.get("/api/health")
-def health() -> dict[str, bool]:
-    return {"ok": True}
+def health() -> dict[str, Any]:
+    key = _read_api_key()
+    return {
+        "ok": True,
+        "keyConfigured": bool(key and key != "your_gemini_api_key_here"),
+        "model": MODEL_NAME,
+    }
 
 
 @app.get("/api/routes/network")
