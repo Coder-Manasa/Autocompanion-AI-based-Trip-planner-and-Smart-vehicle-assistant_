@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models.dart';
 import '../services/api_service.dart';
 import '../theme.dart';
+import '../widgets/cockpit_graphics.dart';
 
 class AssistantScreen extends StatefulWidget {
   const AssistantScreen({
@@ -43,12 +44,32 @@ class _AssistantScreenState extends State<AssistantScreen> {
   ];
   bool _sending = false;
 
+  static const _starterPrompts = [
+    'Check my expiring documents',
+    'Plan EV charging stops for my next trip',
+    'Give me a pre-trip safety checklist',
+    'Summarize upcoming service reminders',
+  ];
+
   @override
   void initState() {
     super.initState();
-    if (widget.queuedPrompt != null && widget.queuedPrompt!.trim().isNotEmpty) {
-      final prompt = widget.queuedPrompt!.trim();
+    _consumeQueuedIfAny();
+  }
+
+  @override
+  void didUpdateWidget(covariant AssistantScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.queuedPrompt != null && widget.queuedPrompt != oldWidget.queuedPrompt) {
+      _consumeQueuedIfAny();
+    }
+  }
+
+  void _consumeQueuedIfAny() {
+    final prompt = widget.queuedPrompt?.trim();
+    if (prompt != null && prompt.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         widget.onConsumeQueuedPrompt();
         _send(prompt);
       });
@@ -150,15 +171,65 @@ class _AssistantScreenState extends State<AssistantScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'AI Travel Assistant',
-            style: GoogleFonts.outfit(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: CockpitColors.bright,
+          // Gradient header banner with animated AI waveform
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: cockpitGradientDecoration(
+              CockpitColors.gradCyan,
+              borderColor: CockpitColors.cyan.withValues(alpha: 0.35),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'AI Travel Assistant',
+                        style: GoogleFonts.outfit(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          color: CockpitColors.bright,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Context-aware co-pilot synced with ${widget.trips.length} trips, ${widget.documents.length} documents, and ${widget.services.length} services.',
+                        style: const TextStyle(fontSize: 12.5, color: Color(0xFFD6F4FF)),
+                      ),
+                    ],
+                  ),
+                ),
+                if (MediaQuery.of(context).size.width >= 680) ...[
+                  const SizedBox(width: 16),
+                  const SizedBox(width: 180, child: AiWaveformBar()),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+
+          // Quick-prompt starter chips
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final prompt in _starterPrompts)
+                ActionChip(
+                  onPressed: _sending ? null : () => _send(prompt),
+                  backgroundColor: CockpitColors.surfaceLow,
+                  side: const BorderSide(color: CockpitColors.border),
+                  avatar: const Icon(Icons.bolt_rounded, size: 15, color: CockpitColors.mint),
+                  label: Text(
+                    prompt,
+                    style: const TextStyle(fontSize: 12, color: CockpitColors.text),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
           Expanded(
             child: Container(
               padding: const EdgeInsets.all(16),
@@ -176,10 +247,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       padding: const EdgeInsets.all(14),
                       constraints: const BoxConstraints(maxWidth: 640),
                       decoration: BoxDecoration(
-                        color: isUser ? CockpitColors.mint.withOpacity(0.16) : CockpitColors.surfaceLow,
+                        color: isUser
+                            ? CockpitColors.mint.withValues(alpha: 0.16)
+                            : CockpitColors.surfaceLow,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: isUser ? CockpitColors.mint.withOpacity(0.5) : CockpitColors.border,
+                          color: isUser
+                              ? CockpitColors.mint.withValues(alpha: 0.5)
+                              : CockpitColors.border,
                         ),
                       ),
                       child: isUser

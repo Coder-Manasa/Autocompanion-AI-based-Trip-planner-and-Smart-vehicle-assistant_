@@ -76,7 +76,7 @@ class NotificationsScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 decoration: cockpitCardDecoration(
                   borderColor: n.severity == 'expired'
-                      ? CockpitColors.rose.withOpacity(0.55)
+                      ? CockpitColors.rose.withValues(alpha: 0.55)
                       : CockpitColors.border,
                 ),
                 child: Row(

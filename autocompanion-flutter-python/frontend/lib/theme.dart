@@ -97,7 +97,7 @@ ThemeData buildCockpitTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: CockpitColors.surfaceLow,
-      hintStyle: TextStyle(color: CockpitColors.muted.withOpacity(0.72), fontSize: 14),
+      hintStyle: TextStyle(color: CockpitColors.muted.withValues(alpha: 0.72), fontSize: 14),
       labelStyle: const TextStyle(color: CockpitColors.muted, fontSize: 13),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(

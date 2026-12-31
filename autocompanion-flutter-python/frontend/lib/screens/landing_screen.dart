@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../services/templates.dart';
 import '../theme.dart';
+import '../widgets/cockpit_graphics.dart';
 
 class LandingScreen extends StatelessWidget {
   const LandingScreen({
@@ -18,8 +19,7 @@ class LandingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(gradient: CockpitColors.pageGradient),
+    return MovingAmbientBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -39,7 +39,8 @@ class LandingScreen extends StatelessWidget {
                   color: CockpitColors.mint,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.directions_car_rounded, color: CockpitColors.mintInk, size: 18),
+                child: const Icon(Icons.directions_car_rounded,
+                    color: CockpitColors.mintInk, size: 18),
               ),
               const SizedBox(width: 10),
               Text(
@@ -69,110 +70,180 @@ class LandingScreen extends StatelessWidget {
           ],
         ),
         body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 34),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1200),
+              constraints: const BoxConstraints(maxWidth: 1280),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Hero
-                  Wrap(
-                    spacing: 28,
-                    runSpacing: 24,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 540),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Every route planned,\nevery document ready.',
+                  // Split Hero with Real Scenic Photo + Animated Route Overlay + Compass
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wide = constraints.maxWidth >= 900;
+                      final leftColumn = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text.rich(
+                            TextSpan(
                               style: GoogleFonts.outfit(
-                                fontSize: 40,
+                                fontSize: wide ? 46 : 36,
                                 height: 1.08,
                                 fontWeight: FontWeight.w700,
                                 color: CockpitColors.bright,
                               ),
-                            ),
-                            const SizedBox(height: 16),
-                            const Text(
-                              'AutoCompanion pairs AI-generated day-by-day road trip itineraries with a private vehicle and travel document vault that extracts dates and flags upcoming expiries.',
-                              style: TextStyle(
-                                fontSize: 15,
-                                height: 1.55,
-                                color: CockpitColors.softText,
-                              ),
-                            ),
-                            const SizedBox(height: 22),
-                            FilledButton.icon(
-                              onPressed: signingIn ? null : onSignIn,
-                              style: FilledButton.styleFrom(
-                                backgroundColor: CockpitColors.mint,
-                                foregroundColor: CockpitColors.mintInk,
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                                shape: const StadiumBorder(),
-                              ),
-                              icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                              label: Text(
-                                signingIn ? 'Connecting account...' : 'Continue with Google',
-                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                              ),
-                            ),
-                            if (error != null) ...[
-                              const SizedBox(height: 14),
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: cockpitGradientDecoration(
-                                  CockpitColors.gradRose,
-                                  borderColor: CockpitColors.rose.withOpacity(0.4),
-                                  radius: 12,
+                              children: const [
+                                TextSpan(text: 'Every route planned,\n'),
+                                TextSpan(
+                                  text: 'every document ready.',
+                                  style: TextStyle(color: CockpitColors.mint),
                                 ),
-                                child: Text(
-                                  error!,
-                                  style: const TextStyle(color: CockpitColors.roseText, fontSize: 13),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          const Text(
+                            'AutoCompanion pairs AI-generated day-by-day road trip itineraries with a private vehicle and travel document vault that extracts dates and flags upcoming expiries.',
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              height: 1.55,
+                              color: CockpitColors.softText,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          FilledButton.icon(
+                            onPressed: signingIn ? null : onSignIn,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: CockpitColors.mint,
+                              foregroundColor: CockpitColors.mintInk,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
+                              shape: const StadiumBorder(),
+                            ),
+                            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                            label: Text(
+                              signingIn ? 'Connecting account...' : 'Continue with Google',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600, fontSize: 14),
+                            ),
+                          ),
+                          if (error != null) ...[
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: cockpitGradientDecoration(
+                                CockpitColors.gradRose,
+                                borderColor: CockpitColors.rose.withValues(alpha: 0.4),
+                                radius: 12,
+                              ),
+                              child: Text(
+                                error!,
+                                style: const TextStyle(
+                                    color: CockpitColors.roseText, fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+
+                      final heroVisual = ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          height: wide ? 410 : 300,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: CockpitColors.border),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(heroImageAsset, fit: BoxFit.cover),
+                              Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: [
+                                      Color(0xE800110C),
+                                      Color(0x5500110C),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const Positioned(
+                                top: 18,
+                                left: 18,
+                                child: CompassOrbitGraphic(size: 74),
+                              ),
+                              const Positioned(
+                                top: 14,
+                                right: 14,
+                                width: 230,
+                                child: CockpitRouteCanvas(
+                                  originLabel: '',
+                                  destinationLabel: '',
+                                  height: 92,
+                                  showBackground: false,
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 22,
+                                left: 22,
+                                right: 22,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'EV, Hybrid & Multi-Day Road Trips',
+                                      style: monoStyle(size: 12, color: CockpitColors.mint),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Built around charging legs, budget tracking, and compliance checklists',
+                                      style: GoogleFonts.outfit(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w600,
+                                        color: CockpitColors.bright,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      Container(
-                        constraints: const BoxConstraints(maxWidth: 560, minHeight: 240),
-                        padding: const EdgeInsets.all(24),
-                        decoration: cockpitGradientDecoration(CockpitColors.gradObsidian),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.end,
+                      );
+
+                      if (wide) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text(
-                              'EV, Hybrid & Multi-Day Road Trips',
-                              style: monoStyle(size: 12, color: CockpitColors.mint),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Built around charging legs, budget tracking, and compliance checklists',
-                              style: GoogleFonts.outfit(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w600,
-                                color: CockpitColors.bright,
-                              ),
-                            ),
+                            Expanded(flex: 5, child: leftColumn),
+                            const SizedBox(width: 34),
+                            Expanded(flex: 7, child: heroVisual),
                           ],
-                        ),
-                      ),
-                    ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          leftColumn,
+                          const SizedBox(height: 24),
+                          heroVisual,
+                        ],
+                      );
+                    },
                   ),
-                  const SizedBox(height: 44),
+                  const SizedBox(height: 46),
                   // 3 Gradient Feature Cards
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      final cols = constraints.maxWidth > 760 ? 3 : 1;
                       final cards = [
                         _FeatureCard(
                           gradient: CockpitColors.gradEmerald,
-                          borderColor: CockpitColors.emerald.withOpacity(0.3),
+                          borderColor: CockpitColors.emerald.withValues(alpha: 0.3),
                           iconBg: CockpitColors.mint,
                           iconInk: CockpitColors.mintInk,
                           icon: Icons.route_rounded,
@@ -182,7 +253,7 @@ class LandingScreen extends StatelessWidget {
                         ),
                         _FeatureCard(
                           gradient: CockpitColors.gradCyan,
-                          borderColor: CockpitColors.cyan.withOpacity(0.3),
+                          borderColor: CockpitColors.cyan.withValues(alpha: 0.3),
                           iconBg: CockpitColors.cyan,
                           iconInk: CockpitColors.cyanInk,
                           icon: Icons.document_scanner_rounded,
@@ -192,7 +263,7 @@ class LandingScreen extends StatelessWidget {
                         ),
                         _FeatureCard(
                           gradient: CockpitColors.gradRose,
-                          borderColor: CockpitColors.rose.withOpacity(0.3),
+                          borderColor: CockpitColors.rose.withValues(alpha: 0.3),
                           iconBg: CockpitColors.roseText,
                           iconInk: CockpitColors.roseDeep,
                           icon: Icons.verified_user_rounded,
@@ -201,7 +272,7 @@ class LandingScreen extends StatelessWidget {
                               'Sign in securely with Google to save your itineraries and document metadata privately across desktop, tablet, and mobile devices.',
                         ),
                       ];
-                      if (cols == 3) {
+                      if (constraints.maxWidth > 760) {
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -214,19 +285,19 @@ class LandingScreen extends StatelessWidget {
                       }
                       return Column(
                         children: [
-                          for (final card in cards) ...[
-                            card,
+                          for (final c in cards) ...[
+                            c,
                             const SizedBox(height: 14),
                           ],
                         ],
                       );
                     },
                   ),
-                  const SizedBox(height: 44),
+                  const SizedBox(height: 46),
                   Text(
                     'Sample routes to launch from',
                     style: GoogleFonts.outfit(
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: FontWeight.w600,
                       color: CockpitColors.bright,
                     ),
@@ -237,52 +308,105 @@ class LandingScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 14, color: CockpitColors.muted),
                   ),
                   const SizedBox(height: 18),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 16,
-                    children: [
-                      for (final tpl in routeTemplates)
-                        Container(
-                          width: 360,
-                          padding: const EdgeInsets.all(20),
-                          decoration: cockpitCardDecoration(),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(tpl.distance, style: monoStyle(color: CockpitColors.mint)),
-                                  Text(tpl.daysLabel, style: monoStyle(color: CockpitColors.cyan)),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                tpl.title,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: CockpitColors.bright,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cols = constraints.maxWidth > 900
+                          ? 3
+                          : constraints.maxWidth > 580
+                              ? 2
+                              : 1;
+                      final cardW = (constraints.maxWidth - (cols - 1) * 18) / cols;
+                      return Wrap(
+                        spacing: 18,
+                        runSpacing: 18,
+                        children: [
+                          for (final tpl in routeTemplates)
+                            SizedBox(
+                              width: cardW,
+                              child: Container(
+                                decoration: cockpitCardDecoration(),
+                                clipBehavior: Clip.antiAlias,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(
+                                      height: 200,
+                                      width: double.infinity,
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          Image.asset(tpl.imageAsset, fit: BoxFit.cover),
+                                          Container(
+                                            decoration: const BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.bottomCenter,
+                                                end: Alignment.topCenter,
+                                                colors: [
+                                                  Color(0xD800110C),
+                                                  Colors.transparent,
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          Positioned(
+                                            bottom: 12,
+                                            left: 14,
+                                            right: 14,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(tpl.distance,
+                                                    style: monoStyle(
+                                                        color: CockpitColors.bright)),
+                                                Text(tpl.daysLabel,
+                                                    style: monoStyle(
+                                                        color: CockpitColors.cyan)),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(18),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            tpl.title,
+                                            style: GoogleFonts.outfit(
+                                              fontSize: 16.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: CockpitColors.bright,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            tpl.subtitle,
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                color: CockpitColors.muted),
+                                          ),
+                                          const SizedBox(height: 10),
+                                          Text(
+                                            tpl.draft.vehicleMode,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: CockpitColors.emerald,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              Text(
-                                tpl.subtitle,
-                                style: const TextStyle(fontSize: 13, color: CockpitColors.muted),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                tpl.draft.vehicleMode,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: CockpitColors.emerald,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
+                            ),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -339,7 +463,11 @@ class _FeatureCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             body,
-            style: TextStyle(fontSize: 13.5, height: 1.5, color: CockpitColors.bright.withOpacity(0.88)),
+            style: TextStyle(
+              fontSize: 13.5,
+              height: 1.5,
+              color: CockpitColors.bright.withValues(alpha: 0.88),
+            ),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -6,7 +7,7 @@ import '../services/date_utils.dart';
 import '../services/db_service.dart';
 import '../theme.dart';
 
-class TripsLibraryScreen extends StatelessWidget {
+class TripsLibraryScreen extends StatefulWidget {
   const TripsLibraryScreen({
     super.key,
     required this.trips,
@@ -27,8 +28,20 @@ class TripsLibraryScreen extends StatelessWidget {
   final void Function(String err) onError;
 
   @override
+  State<TripsLibraryScreen> createState() => _TripsLibraryScreenState();
+}
+
+class _TripsLibraryScreenState extends State<TripsLibraryScreen> {
+  String _statusFilter = 'all';
+
+  @override
   Widget build(BuildContext context) {
-    if (trips.isEmpty) {
+    final visibleTrips = widget.trips.where((t) {
+      if (_statusFilter == 'all') return true;
+      return t.status == _statusFilter;
+    }).toList();
+
+    if (widget.trips.isEmpty) {
       return Center(
         child: Container(
           padding: const EdgeInsets.all(28),
@@ -42,7 +55,7 @@ class TripsLibraryScreen extends StatelessWidget {
                   style: GoogleFonts.outfit(fontSize: 18, color: CockpitColors.bright)),
               const SizedBox(height: 14),
               FilledButton(
-                onPressed: onPlanNew,
+                onPressed: widget.onPlanNew,
                 style: FilledButton.styleFrom(
                   backgroundColor: CockpitColors.mint,
                   foregroundColor: CockpitColors.mintInk,
@@ -56,59 +69,95 @@ class TripsLibraryScreen extends StatelessWidget {
       );
     }
 
-    final active = trips.firstWhere(
-      (t) => t.id == selectedTripId,
-      orElse: () => trips.first,
-    );
+    final active = visibleTrips.isNotEmpty
+        ? visibleTrips.firstWhere(
+            (t) => t.id == widget.selectedTripId,
+            orElse: () => visibleTrips.first,
+          )
+        : widget.trips.first;
+
+    final b = active.budgetBreakdown;
+    final maxBudgetPart = [
+      b.fuelOrTransit,
+      b.stays,
+      b.food,
+      b.activitiesAndTolls,
+      1.0,
+    ].reduce(math.max);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  'Trips Library',
-                  style: GoogleFonts.outfit(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    color: CockpitColors.bright,
-                  ),
+              Text(
+                'Trips Library',
+                style: GoogleFonts.outfit(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: CockpitColors.bright,
                 ),
               ),
-              FilledButton.icon(
-                onPressed: onPlanNew,
-                style: FilledButton.styleFrom(
-                  backgroundColor: CockpitColors.mint,
-                  foregroundColor: CockpitColors.mintInk,
-                  shape: const StadiumBorder(),
-                ),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('New Trip'),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final (val, label) in const [
+                    ('all', 'All'),
+                    ('upcoming', 'Upcoming'),
+                    ('completed', 'Completed'),
+                  ])
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _statusFilter == val,
+                      selectedColor: CockpitColors.mint,
+                      labelStyle: TextStyle(
+                        color: _statusFilter == val
+                            ? CockpitColors.mintInk
+                            : CockpitColors.bright,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                      onSelected: (_) => setState(() => _statusFilter = val),
+                    ),
+                  FilledButton.icon(
+                    onPressed: widget.onPlanNew,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: CockpitColors.mint,
+                      foregroundColor: CockpitColors.mintInk,
+                      shape: const StadiumBorder(),
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('New Trip'),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final t in trips)
+              for (final t in visibleTrips)
                 ChoiceChip(
                   label: Text(t.title),
                   selected: t.id == active.id,
-                  selectedColor: CockpitColors.mint,
+                  selectedColor: CockpitColors.cyan,
                   labelStyle: TextStyle(
-                    color: t.id == active.id ? CockpitColors.mintInk : CockpitColors.bright,
+                    color: t.id == active.id ? CockpitColors.cyanInk : CockpitColors.bright,
                     fontWeight: FontWeight.w600,
                   ),
-                  onSelected: (_) => onSelectTrip(t.id),
+                  onSelected: (_) => widget.onSelectTrip(t.id),
                 ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Container(
             padding: const EdgeInsets.all(22),
             decoration: cockpitCardDecoration(),
@@ -125,7 +174,9 @@ class TripsLibraryScreen extends StatelessWidget {
                       children: [
                         Text(active.title,
                             style: GoogleFonts.outfit(
-                                fontSize: 22, fontWeight: FontWeight.w700, color: CockpitColors.bright)),
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                color: CockpitColors.bright)),
                         Text(
                           '${active.origin} → ${active.destination} · ${active.days}d · ${active.vehicleMode} · ${active.status.toUpperCase()}',
                           style: const TextStyle(color: CockpitColors.muted, fontSize: 13),
@@ -136,20 +187,25 @@ class TripsLibraryScreen extends StatelessWidget {
                       spacing: 8,
                       children: [
                         OutlinedButton.icon(
-                          onPressed: () =>
-                              onAskAboutTrip('Review my "${active.title}" trip and suggest any missing EV charging stops or document checks.'),
+                          onPressed: () => widget.onAskAboutTrip(
+                              'Review my "${active.title}" trip and suggest any missing EV charging stops or document checks.'),
                           icon: const Icon(Icons.chat_rounded, size: 16),
                           label: const Text('Ask AI'),
                         ),
                         if (active.status != 'completed')
                           OutlinedButton(
-                            onPressed: () => db.markTripCompleted(active.id).catchError((Object e) => onError(e.toString())),
+                            onPressed: () => widget.db
+                                .markTripCompleted(active.id)
+                                .catchError((Object e) => widget.onError(e.toString())),
                             child: const Text('Mark Completed'),
                           ),
                         IconButton(
                           tooltip: 'Delete trip',
-                          onPressed: () => db.removeTrip(active.id).catchError((Object e) => onError(e.toString())),
-                          icon: const Icon(Icons.delete_outline_rounded, color: CockpitColors.rose),
+                          onPressed: () => widget.db
+                              .removeTrip(active.id)
+                              .catchError((Object e) => widget.onError(e.toString())),
+                          icon: const Icon(Icons.delete_outline_rounded,
+                              color: CockpitColors.rose),
                         ),
                       ],
                     ),
@@ -162,15 +218,58 @@ class TripsLibraryScreen extends StatelessWidget {
                   spacing: 18,
                   runSpacing: 8,
                   children: [
-                    Text('Distance: ${active.totalDistance}', style: monoStyle(color: CockpitColors.cyan)),
-                    Text('Duration: ${active.estimatedDuration}', style: monoStyle(color: CockpitColors.cyan)),
+                    Text('Distance: ${active.totalDistance}',
+                        style: monoStyle(color: CockpitColors.cyan)),
+                    Text('Duration: ${active.estimatedDuration}',
+                        style: monoStyle(color: CockpitColors.cyan)),
                     Text('Budget: ${formatCurrency(active.estimatedBudget, active.currency)}',
                         style: monoStyle(color: CockpitColors.mint)),
                   ],
                 ),
                 const Divider(height: 28, color: CockpitColors.border),
+                Text('Budget Breakdown',
+                    style: GoogleFonts.outfit(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: CockpitColors.bright)),
+                const SizedBox(height: 10),
+                for (final (label, amount, color) in [
+                  ('Fuel / Charging / Transit', b.fuelOrTransit, CockpitColors.mint),
+                  ('Stays', b.stays, CockpitColors.cyan),
+                  ('Food', b.food, CockpitColors.emerald),
+                  ('Activities & Tolls', b.activitiesAndTolls, CockpitColors.rose),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(label,
+                                style: const TextStyle(
+                                    fontSize: 12.5, color: CockpitColors.text)),
+                            Text(formatCurrency(amount, active.currency),
+                                style: monoStyle(size: 12, color: CockpitColors.bright)),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        LinearProgressIndicator(
+                          value: (amount / maxBudgetPart).clamp(0.0, 1.0),
+                          color: color,
+                          backgroundColor: CockpitColors.surfaceLow,
+                          minHeight: 7,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ],
+                    ),
+                  ),
+                const Divider(height: 28, color: CockpitColors.border),
                 Text('Checklist',
-                    style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.w600, color: CockpitColors.bright)),
+                    style: GoogleFonts.outfit(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: CockpitColors.bright)),
                 const SizedBox(height: 8),
                 for (int i = 0; i < active.checklist.length; i++)
                   CheckboxListTile(
@@ -182,21 +281,28 @@ class TripsLibraryScreen extends StatelessWidget {
                     title: Text(
                       '${active.checklist[i].label} (${active.checklist[i].category})',
                       style: TextStyle(
-                        decoration: active.checklist[i].done ? TextDecoration.lineThrough : null,
-                        color: active.checklist[i].done ? CockpitColors.muted : CockpitColors.text,
+                        decoration: active.checklist[i].done
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: active.checklist[i].done
+                            ? CockpitColors.muted
+                            : CockpitColors.text,
                       ),
                     ),
                     onChanged: (val) {
                       final updated = [...active.checklist];
                       updated[i] = updated[i].copyWith(done: val ?? false);
-                      db
+                      widget.db
                           .updateTripProgress(active.id, updated, active.itineraryDays)
-                          .catchError((Object e) => onError(e.toString()));
+                          .catchError((Object e) => widget.onError(e.toString()));
                     },
                   ),
                 const Divider(height: 28, color: CockpitColors.border),
                 Text('Itinerary',
-                    style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.w600, color: CockpitColors.bright)),
+                    style: GoogleFonts.outfit(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: CockpitColors.bright)),
                 const SizedBox(height: 10),
                 for (int di = 0; di < active.itineraryDays.length; di++) ...[
                   Text(
@@ -227,12 +333,37 @@ class TripsLibraryScreen extends StatelessWidget {
                         final stops = [...days[di].stops];
                         stops[si] = stops[si].copyWith(completed: val ?? false);
                         days[di] = days[di].copyWith(stops: stops);
-                        db
+                        widget.db
                             .updateTripProgress(active.id, active.checklist, days)
-                            .catchError((Object e) => onError(e.toString()));
+                            .catchError((Object e) => widget.onError(e.toString()));
                       },
                     ),
                   const SizedBox(height: 8),
+                ],
+                if (active.safetyTips.isNotEmpty) ...[
+                  const Divider(height: 28, color: CockpitColors.border),
+                  Text('Safety & Road Tips',
+                      style: GoogleFonts.outfit(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: CockpitColors.bright)),
+                  const SizedBox(height: 8),
+                  for (final tip in active.safetyTips)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.shield_rounded,
+                              size: 16, color: CockpitColors.mint),
+                          const SizedBox(width: 8),
+                          Expanded(
+                              child: Text(tip,
+                                  style: const TextStyle(
+                                      fontSize: 13, color: CockpitColors.softText))),
+                        ],
+                      ),
+                    ),
                 ],
               ],
             ),

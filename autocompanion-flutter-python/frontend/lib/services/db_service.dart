@@ -219,6 +219,18 @@ class DbService {
     return id;
   }
 
+  Future<void> updateService(String serviceId, Map<String, dynamic> p) =>
+      _firestore.collection('services').doc(serviceId).update({
+        'vehicleName': _clip(p['vehicleName'] ?? 'My Vehicle', 100),
+        'serviceName': _clip(p['serviceName'] ?? 'General Service', 120),
+        'serviceDate': _clip(p['serviceDate'], 20),
+        'expiryDate': _clip(p['expiryDate'], 20),
+        'odometerKm': _clamp((p['odometerKm'] as num?) ?? 0, 0, 5000000),
+        'cost': _clamp((p['cost'] as num?) ?? 0, 0, 10000000),
+        'notes': _clip(p['notes'], 600),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
   Future<void> removeService(String serviceId) =>
       _firestore.collection('services').doc(serviceId).delete();
 

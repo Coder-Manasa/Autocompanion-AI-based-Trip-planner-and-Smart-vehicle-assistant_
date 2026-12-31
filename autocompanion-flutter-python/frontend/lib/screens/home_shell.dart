@@ -8,6 +8,7 @@ import '../services/api_service.dart';
 import '../services/date_utils.dart';
 import '../services/db_service.dart';
 import '../theme.dart';
+import '../widgets/cockpit_graphics.dart';
 import 'assistant_screen.dart';
 import 'dashboard_screen.dart';
 import 'documents_screen.dart';
@@ -252,7 +253,7 @@ class _HomeShellState extends State<HomeShell> {
                             dense: true,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             selected: _activeView == view,
-                            selectedTileColor: CockpitColors.mint.withOpacity(0.14),
+                            selectedTileColor: CockpitColors.mint.withValues(alpha: 0.14),
                             leading: Icon(
                               icon,
                               size: 19,
@@ -444,8 +445,7 @@ class _HomeShellState extends State<HomeShell> {
       }
     }
 
-    return Container(
-      decoration: const BoxDecoration(gradient: CockpitColors.pageGradient),
+    return MovingAmbientBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         drawer: isWide ? null : Drawer(child: sidebarContent(true)),
@@ -476,7 +476,7 @@ class _HomeShellState extends State<HomeShell> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: cockpitGradientDecoration(
                         CockpitColors.gradRose,
-                        borderColor: CockpitColors.rose.withOpacity(0.4),
+                        borderColor: CockpitColors.rose.withValues(alpha: 0.4),
                         radius: 12,
                       ),
                       child: Row(

@@ -1,11 +1,14 @@
 import '../models.dart';
 
+const String heroImageAsset = 'assets/images/hero_roadtrip_scenic.jpg';
+
 class RouteTemplate {
   final String id;
   final String title;
   final String subtitle;
   final String distance;
   final String daysLabel;
+  final String imageAsset;
   final TripPlannerDraft draft;
 
   const RouteTemplate({
@@ -14,6 +17,7 @@ class RouteTemplate {
     required this.subtitle,
     required this.distance,
     required this.daysLabel,
+    required this.imageAsset,
     required this.draft,
   });
 }
@@ -25,6 +29,7 @@ const List<RouteTemplate> routeTemplates = [
     subtitle: 'Ocean overlooks, coastal towns, and fast-charge stops.',
     distance: '720 km',
     daysLabel: '4 days',
+    imageAsset: 'assets/images/dest_coastal_highway.jpg',
     draft: TripPlannerDraft(
       origin: 'San Francisco',
       destination: 'Santa Barbara',
@@ -41,6 +46,7 @@ const List<RouteTemplate> routeTemplates = [
     subtitle: 'Mountain hairpins, glacial valleys, and border compliance.',
     distance: '540 km',
     daysLabel: '3 days',
+    imageAsset: 'assets/images/dest_alpine_pass.jpg',
     draft: TripPlannerDraft(
       origin: 'Zurich',
       destination: 'Innsbruck',
@@ -57,6 +63,7 @@ const List<RouteTemplate> routeTemplates = [
     subtitle: 'Low-emission urban stops, hub charging, and rail backups.',
     distance: '480 km',
     daysLabel: '3 days',
+    imageAsset: 'assets/images/dest_city_ev_stop.jpg',
     draft: TripPlannerDraft(
       origin: 'Amsterdam',
       destination: 'Hamburg',

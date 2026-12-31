@@ -95,7 +95,7 @@ String formatDurationMinutes(int totalMinutes) {
 RouteResult? findShortestPathDijkstra(String origin, String destination) {
   if (origin.isEmpty || destination.isEmpty) return null;
   if (origin == destination) {
-    return RouteResult(path: [origin], distanceKm: 0, durationMinutes: 0, legs: const []);
+    return RouteResult(path: [origin], distanceKm: 0, durationMinutes: 0, legs: const <RouteLeg>[]);
   }
 
   final adjacency = <String, List<RouteLeg>>{
