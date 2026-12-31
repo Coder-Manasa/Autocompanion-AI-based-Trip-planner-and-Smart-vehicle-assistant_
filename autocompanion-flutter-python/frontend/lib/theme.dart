@@ -113,7 +113,7 @@ ThemeData buildCockpitTheme() {
         borderSide: const BorderSide(color: CockpitColors.mint, width: 1.5),
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: CockpitColors.card,
       elevation: 0,
       shape: RoundedRectangleBorder(

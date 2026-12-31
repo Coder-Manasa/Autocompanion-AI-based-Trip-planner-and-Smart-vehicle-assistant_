@@ -130,9 +130,9 @@ RouteResult? findShortestPathDijkstra(String origin, String destination) {
     if (current == null || smallest == (1 << 30) || current == destination) break;
     unvisited.remove(current);
 
-    for (final edge in adjacency[current] ?? const []) {
+    for (final edge in adjacency[current] ?? const <RouteLeg>[]) {
       if (!unvisited.contains(edge.to)) continue;
-      final alt = smallest + edge.distanceKm;
+      final int alt = smallest + edge.distanceKm;
       if (alt < distances[edge.to]!) {
         distances[edge.to] = alt;
         previous[edge.to] = edge;
