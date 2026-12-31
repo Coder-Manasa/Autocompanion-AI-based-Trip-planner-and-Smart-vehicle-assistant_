@@ -1,5 +1,7 @@
 # AutoCompanion — Flutter (Dart) + Python (FastAPI)
 
+**Live Demo:** https://autocompanion-29d60.web.app/
+
 Standalone port of **AutoCompanion** with full visual and functional parity: bundled photography, animated cockpit graphics, interactive 15-city Dijkstra offline map, Firebase Firestore sync, document/service CRUD modals, and Python AI endpoints.
 
 > **Note:** The live preview inside AI Studio runs the React/Express version because Flutter/Dart is not installed in the container. Run this folder locally using Flutter and Python below.
