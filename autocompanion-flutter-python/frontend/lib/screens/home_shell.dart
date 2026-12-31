@@ -188,7 +188,7 @@ class _HomeShellState extends State<HomeShell> {
     ];
 
     Widget sidebarContent(bool closeDrawer) => Container(
-          width: 248,
+          width: 264,
           decoration: const BoxDecoration(
             gradient: CockpitColors.sidebarGradient,
             border: Border(right: BorderSide(color: CockpitColors.border)),
@@ -331,11 +331,14 @@ class _HomeShellState extends State<HomeShell> {
                                 color: CockpitColors.bright,
                               ),
                             ),
-                            Text(
-                              widget.profile.email,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11, color: CockpitColors.muted),
+                            Tooltip(
+                              message: widget.profile.email,
+                              child: Text(
+                                widget.profile.email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 11, color: CockpitColors.muted),
+                              ),
                             ),
                           ],
                         ),

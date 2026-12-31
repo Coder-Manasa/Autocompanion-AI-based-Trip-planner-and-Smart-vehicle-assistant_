@@ -71,19 +71,25 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             (insuranceCat && d.category == 'Insurance'))
         .length;
 
+    final pad = MediaQuery.of(context).size.width >= 720 ? 28.0 : 16.0;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Gradient Header Banner
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: cockpitGradientDecoration(
-              CockpitColors.gradCyan,
-              borderColor: CockpitColors.cyan.withValues(alpha: 0.3),
-            ),
-            child: Wrap(
+      padding: EdgeInsets.all(pad),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1280),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Gradient Header Banner
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: cockpitGradientDecoration(
+                  CockpitColors.gradCyan,
+                  borderColor: CockpitColors.cyan.withValues(alpha: 0.3),
+                ),
+                child: Wrap(
               spacing: 14,
               runSpacing: 12,
               alignment: WrapAlignment.spaceBetween,
@@ -184,12 +190,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           const SizedBox(height: 18),
 
           // Filters
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
@@ -242,6 +250,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 ],
               ),
             ],
+          ),
           ),
           const SizedBox(height: 18),
 
@@ -336,7 +345,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   );
                 },
               ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

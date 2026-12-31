@@ -85,17 +85,24 @@ class _TripsLibraryScreenState extends State<TripsLibraryScreen> {
       1.0,
     ].reduce(math.max);
 
+    final pad = MediaQuery.of(context).size.width >= 720 ? 28.0 : 16.0;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+      padding: EdgeInsets.all(pad),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1260),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
               Text(
                 'Trips Library',
                 style: GoogleFonts.outfit(
@@ -137,9 +144,10 @@ class _TripsLibraryScreenState extends State<TripsLibraryScreen> {
                   ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
+                ],
+              ),
+              ),
+              const SizedBox(height: 16),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -164,11 +172,14 @@ class _TripsLibraryScreenState extends State<TripsLibraryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 10,
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 10,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -209,7 +220,8 @@ class _TripsLibraryScreenState extends State<TripsLibraryScreen> {
                         ),
                       ],
                     ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text(active.summary, style: const TextStyle(color: CockpitColors.softText)),
@@ -368,7 +380,9 @@ class _TripsLibraryScreenState extends State<TripsLibraryScreen> {
               ],
             ),
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

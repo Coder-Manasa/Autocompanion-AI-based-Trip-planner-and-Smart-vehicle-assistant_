@@ -28,16 +28,24 @@ class NotificationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final visible = notifications.where((n) => !dismissedIds.contains(n.id)).toList();
 
+    final pad = MediaQuery.of(context).size.width >= 720 ? 28.0 : 16.0;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            alignment: WrapAlignment.spaceBetween,
+      padding: EdgeInsets.all(pad),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1260),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
               Text(
                 'Expiry & Trip Alerts',
                 style: GoogleFonts.outfit(
@@ -55,9 +63,10 @@ class NotificationsScreen extends StatelessWidget {
                     OutlinedButton(onPressed: onRestoreAll, child: const Text('Restore Dismissed')),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 18),
+              ],
+                ),
+              ),
+              const SizedBox(height: 18),
           if (visible.isEmpty)
             Container(
               padding: const EdgeInsets.all(28),
@@ -124,7 +133,9 @@ class NotificationsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

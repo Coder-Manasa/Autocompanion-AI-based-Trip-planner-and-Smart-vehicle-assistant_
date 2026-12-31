@@ -166,11 +166,16 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    final pad = MediaQuery.of(context).size.width >= 720 ? 28.0 : 16.0;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1260),
+        child: Padding(
+          padding: EdgeInsets.all(pad),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
           // Gradient header banner with animated AI waveform
           Container(
             width: double.infinity,
@@ -303,6 +308,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ],
           ),
         ],
+          ),
+        ),
       ),
     );
   }

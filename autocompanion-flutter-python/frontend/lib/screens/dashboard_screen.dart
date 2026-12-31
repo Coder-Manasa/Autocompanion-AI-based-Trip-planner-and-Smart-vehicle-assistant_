@@ -53,18 +53,25 @@ class DashboardScreen extends StatelessWidget {
         .reduce(math.max);
     final todayLabel = DateFormat('EEEE, MMM d').format(DateTime.now());
 
+    final pad = MediaQuery.of(context).size.width >= 720 ? 28.0 : 16.0;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header Row
-          Wrap(
-            spacing: 14,
-            runSpacing: 14,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.end,
+      padding: EdgeInsets.all(pad),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1280),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Header Row
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 14,
+                  runSpacing: 14,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -113,9 +120,10 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 22),
+              ],
+                ),
+              ),
+              const SizedBox(height: 22),
 
           // 4-Column Gradient KPI Ribbon
           LayoutBuilder(
@@ -387,58 +395,68 @@ class DashboardScreen extends StatelessWidget {
                           style: TextStyle(fontSize: 12.5, color: CockpitColors.muted),
                         ),
                         const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            _ModuleTile(
-                              label: 'AI Trip Planner',
-                              detail: 'Day-by-day plans',
-                              count: upcoming.length,
-                              icon: Icons.explore_rounded,
-                              gradient: CockpitColors.gradEmerald,
-                              onTap: () => onNavigate(ActiveView.planner),
-                            ),
-                            _ModuleTile(
-                              label: 'Saved Trips',
-                              detail: 'Past & upcoming',
-                              count: trips.length,
-                              icon: Icons.route_rounded,
-                              onTap: () => onNavigate(ActiveView.trips),
-                            ),
-                            _ModuleTile(
-                              label: 'Document Vault',
-                              detail: 'RC, Insurance, PUC, DL',
-                              count: documents.length,
-                              icon: Icons.folder_shared_rounded,
-                              gradient: CockpitColors.gradCyan,
-                              onTap: () => onNavigate(ActiveView.documents),
-                            ),
-                            _ModuleTile(
-                              label: 'Service Logs',
-                              detail: 'Due dates & costs',
-                              count: services.length,
-                              icon: Icons.build_rounded,
-                              onTap: () => onNavigate(ActiveView.services),
-                            ),
-                            _ModuleTile(
-                              label: 'Offline Maps',
-                              detail: 'Dijkstra & packs',
-                              count: savedMaps.length,
-                              icon: Icons.map_rounded,
-                              onTap: () => onNavigate(ActiveView.maps),
-                            ),
-                            _ModuleTile(
-                              label: 'Alerts',
-                              detail: 'Expiry & trip cues',
-                              count: notifications.length,
-                              icon: Icons.notifications_rounded,
-                              gradient: notifications.isNotEmpty
-                                  ? CockpitColors.gradRose
-                                  : null,
-                              onTap: () => onNavigate(ActiveView.notifications),
-                            ),
-                          ],
+                        LayoutBuilder(
+                          builder: (context, mc) {
+                            const gap = 12.0;
+                            final cols = mc.maxWidth >= 520 ? 3 : 2;
+                            final tileW = (mc.maxWidth - gap * (cols - 1)) / cols;
+                            final tiles = [
+                              _ModuleTile(
+                                label: 'AI Trip Planner',
+                                detail: 'Day-by-day plans',
+                                count: upcoming.length,
+                                icon: Icons.explore_rounded,
+                                gradient: CockpitColors.gradEmerald,
+                                onTap: () => onNavigate(ActiveView.planner),
+                              ),
+                              _ModuleTile(
+                                label: 'Saved Trips',
+                                detail: 'Past & upcoming',
+                                count: trips.length,
+                                icon: Icons.route_rounded,
+                                onTap: () => onNavigate(ActiveView.trips),
+                              ),
+                              _ModuleTile(
+                                label: 'Document Vault',
+                                detail: 'RC, Insurance, PUC, DL',
+                                count: documents.length,
+                                icon: Icons.folder_shared_rounded,
+                                gradient: CockpitColors.gradCyan,
+                                onTap: () => onNavigate(ActiveView.documents),
+                              ),
+                              _ModuleTile(
+                                label: 'Service Logs',
+                                detail: 'Due dates & costs',
+                                count: services.length,
+                                icon: Icons.build_rounded,
+                                onTap: () => onNavigate(ActiveView.services),
+                              ),
+                              _ModuleTile(
+                                label: 'Offline Maps',
+                                detail: 'Dijkstra & packs',
+                                count: savedMaps.length,
+                                icon: Icons.map_rounded,
+                                onTap: () => onNavigate(ActiveView.maps),
+                              ),
+                              _ModuleTile(
+                                label: 'Alerts',
+                                detail: 'Expiry & trip cues',
+                                count: notifications.length,
+                                icon: Icons.notifications_rounded,
+                                gradient: notifications.isNotEmpty
+                                    ? CockpitColors.gradRose
+                                    : null,
+                                onTap: () => onNavigate(ActiveView.notifications),
+                              ),
+                            ];
+                            return Wrap(
+                              spacing: gap,
+                              runSpacing: gap,
+                              children: [
+                                for (final t in tiles) SizedBox(width: tileW, child: t),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -518,28 +536,30 @@ class DashboardScreen extends StatelessWidget {
                                       decoration: cockpitGradientDecoration(
                                           CockpitColors.gradCyan,
                                           radius: 12),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              const Text('Checklist',
-                                                  style: TextStyle(
-                                                      fontSize: 11,
-                                                      color: Color(0xFFE2F6FF))),
-                                              Text('$readinessPct%',
-                                                  style: monoStyle(
-                                                      size: 19,
-                                                      color: CockpitColors.bright)),
-                                            ],
-                                          ),
-                                          ReadinessGauge(
-                                              percent: readinessPct, size: 46),
-                                        ],
-                                      ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  const Text('Checklist',
+                                                      style: TextStyle(
+                                                          fontSize: 11,
+                                                          color: Color(0xFFE2F6FF))),
+                                                  Text('$readinessPct%',
+                                                      style: monoStyle(
+                                                          size: 19,
+                                                          color: CockpitColors.bright)),
+                                                ],
+                                              ),
+                                            ),
+                                            ReadinessGauge(
+                                                percent: readinessPct, size: 44),
+                                          ],
+                                        ),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
@@ -757,7 +777,9 @@ class DashboardScreen extends StatelessWidget {
               );
             },
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -840,7 +862,6 @@ class _ModuleTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
       child: Container(
-        width: 185,
         padding: const EdgeInsets.all(14),
         decoration: gradient != null
             ? cockpitGradientDecoration(gradient!, radius: 14)

@@ -199,7 +199,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     ];
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: CockpitColors.surfaceLow,
         borderRadius: BorderRadius.circular(12),
@@ -211,32 +211,33 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
           Text(
             'Budget Breakdown',
             style: GoogleFonts.outfit(
-              fontSize: 14.5,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
               color: CockpitColors.bright,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           for (final (label, amount, color) in rows) ...[
             Row(
               children: [
                 Expanded(
-                  child: Text(label, style: const TextStyle(fontSize: 12.5, color: CockpitColors.softText)),
+                  child: Text(label,
+                      style: const TextStyle(fontSize: 12.5, color: CockpitColors.softText)),
                 ),
                 Text(formatCurrency(amount, _currency), style: monoStyle(size: 12, color: color)),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             ClipRRect(
               borderRadius: BorderRadius.circular(99),
               child: LinearProgressIndicator(
                 value: (amount / maxVal).clamp(0.0, 1.0),
-                minHeight: 6,
+                minHeight: 7,
                 backgroundColor: CockpitColors.card,
                 valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
           ],
         ],
       ),
@@ -247,450 +248,582 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
   Widget build(BuildContext context) {
     final checklist = (_generatedPlan?['checklist'] as List? ?? const <dynamic>[]);
     final safetyTips = (_generatedPlan?['safetyTips'] as List? ?? const <dynamic>[]);
+    final pad = MediaQuery.of(context).size.width >= 720 ? 28.0 : 16.0;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Gradient cockpit header banner
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(22),
-            decoration: cockpitGradientDecoration(
-              CockpitColors.gradEmerald,
-              borderColor: CockpitColors.mint.withValues(alpha: 0.35),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(Icons.auto_awesome_rounded, color: CockpitColors.mint, size: 24),
+      padding: EdgeInsets.all(pad),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1260),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Gradient cockpit header banner
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: cockpitGradientDecoration(
+                  CockpitColors.gradEmerald,
+                  borderColor: CockpitColors.mint.withValues(alpha: 0.35),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'AI Trip Planner',
-                        style: GoogleFonts.outfit(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                          color: CockpitColors.bright,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Real-time SSE itinerary planning with EV/fuel legs, budget split, checklists, and road safety tips.',
-                        style: TextStyle(fontSize: 13, color: Color(0xFFD8FFF0)),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          // Quick-start route template cards with real bundled images
-          Text(
-            'Quick-Start Routes',
-            style: GoogleFonts.outfit(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: CockpitColors.bright,
-            ),
-          ),
-          const SizedBox(height: 10),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final cols = constraints.maxWidth >= 780 ? 3 : 1;
-              final gap = 12.0;
-              final cardW = (constraints.maxWidth - gap * (cols - 1)) / cols;
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final tpl in routeTemplates)
-                    SizedBox(
-                      width: cardW,
-                      child: InkWell(
-                        onTap: () => setState(() => _applyDraft(tpl.draft)),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          height: 92,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: CockpitColors.border),
+                      ),
+                      child: const Icon(Icons.auto_awesome_rounded,
+                          color: CockpitColors.mint, size: 24),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'AI Trip Planner',
+                            style: GoogleFonts.outfit(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              color: CockpitColors.bright,
+                            ),
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Image.asset(tpl.imageAsset, fit: BoxFit.cover),
-                              Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    colors: [
-                                      Colors.black.withValues(alpha: 0.78),
-                                      Colors.black.withValues(alpha: 0.35),
-                                    ],
-                                  ),
-                                ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Real-time SSE itinerary planning with EV/fuel legs, budget split, checklists, and road safety tips.',
+                            style: TextStyle(fontSize: 13.5, color: Color(0xFFD8FFF0)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+
+              // Quick-start route template cards with real bundled images
+              Text(
+                'Quick-Start Routes',
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: CockpitColors.bright,
+                ),
+              ),
+              const SizedBox(height: 10),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final cols = constraints.maxWidth >= 780 ? 3 : 1;
+                  const gap = 14.0;
+                  final cardW = (constraints.maxWidth - gap * (cols - 1)) / cols;
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (final tpl in routeTemplates)
+                        SizedBox(
+                          width: cardW,
+                          child: InkWell(
+                            onTap: () => setState(() => _applyDraft(tpl.draft)),
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              height: 108,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: CockpitColors.border),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      tpl.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: CockpitColors.bright,
+                              clipBehavior: Clip.antiAlias,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Image.asset(tpl.imageAsset, fit: BoxFit.cover),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                        colors: [
+                                          Colors.black.withValues(alpha: 0.82),
+                                          Colors.black.withValues(alpha: 0.32),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${tpl.draft.origin} → ${tpl.draft.destination} · ${tpl.draft.days}d · ${tpl.draft.vehicleMode}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 11.5, color: CockpitColors.mint),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          tpl.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.outfit(
+                                            fontSize: 15.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: CockpitColors.bright,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '${tpl.draft.origin} → ${tpl.draft.destination} · ${tpl.draft.days}d · ${tpl.draft.vehicleMode}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: CockpitColors.mint),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          tpl.distance,
+                                          style: monoStyle(
+                                              size: 11, color: CockpitColors.softText),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 18),
-
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: cockpitCardDecoration(),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _originCtrl,
-                        decoration: const InputDecoration(labelText: 'Origin City'),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: TextField(
-                        controller: _destCtrl,
-                        decoration: const InputDecoration(labelText: 'Destination'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 14,
-                  children: [
-                    SizedBox(
-                      width: 160,
-                      child: TextField(
-                        controller: _startDateCtrl,
-                        decoration: const InputDecoration(labelText: 'Start Date (YYYY-MM-DD)'),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 120,
-                      child: DropdownButtonFormField<int>(
-                        value: _days,
-                        decoration: const InputDecoration(labelText: 'Days'),
-                        items: [
-                          for (int i = 1; i <= 14; i++) DropdownMenuItem(value: i, child: Text('$i'))
-                        ],
-                        onChanged: (v) => setState(() => _days = v ?? 3),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 120,
-                      child: DropdownButtonFormField<int>(
-                        value: _travelers,
-                        decoration: const InputDecoration(labelText: 'Travelers'),
-                        items: [
-                          for (int i = 1; i <= 10; i++) DropdownMenuItem(value: i, child: Text('$i'))
-                        ],
-                        onChanged: (v) => setState(() => _travelers = v ?? 2),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 165,
-                      child: DropdownButtonFormField<String>(
-                        value: _vehicleMode,
-                        decoration: const InputDecoration(labelText: 'Vehicle Mode'),
-                        items: const ['EV', 'Hybrid', 'Petrol/Diesel', 'Motorcycle', 'Transit/Flight']
-                            .map((m) => DropdownMenuItem(value: m, child: Text(m)))
-                            .toList(),
-                        onChanged: (v) => setState(() => _vehicleMode = v ?? 'EV'),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 145,
-                      child: DropdownButtonFormField<String>(
-                        value: _budgetTier,
-                        decoration: const InputDecoration(labelText: 'Budget Tier'),
-                        items: const ['Budget', 'Moderate', 'Comfort', 'Luxury']
-                            .map((m) => DropdownMenuItem(value: m, child: Text(m)))
-                            .toList(),
-                        onChanged: (v) => setState(() => _budgetTier = v ?? 'Moderate'),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 120,
-                      child: DropdownButtonFormField<String>(
-                        value: _currency,
-                        decoration: const InputDecoration(labelText: 'Currency'),
-                        items: const ['INR', 'USD', 'EUR', 'GBP', 'AUD', 'CAD']
-                            .map((m) => DropdownMenuItem(value: m, child: Text(m)))
-                            .toList(),
-                        onChanged: (v) => setState(() => _currency = v ?? 'INR'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _interestsCtrl,
-                  decoration: const InputDecoration(labelText: 'Interests & style'),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _notesCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Additional notes'),
-                ),
-                const SizedBox(height: 18),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.icon(
-                    onPressed: _generating ? null : _generate,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: CockpitColors.mint,
-                      foregroundColor: CockpitColors.mintInk,
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                      shape: const StadiumBorder(),
-                    ),
-                    icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                    label: Text(_generating ? 'Generating...' : 'Generate Itinerary'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (_generating) ...[
-            const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: cockpitCardDecoration(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: CockpitColors.mint),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(_stageMessage, style: const TextStyle(color: CockpitColors.bright)),
-                      ),
-                      Text('$_progress%', style: monoStyle(size: 12, color: CockpitColors.mint)),
                     ],
-                  ),
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: _progress / 100.0,
-                      minHeight: 7,
-                      color: CockpitColors.mint,
-                      backgroundColor: CockpitColors.surfaceLow,
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
-            ),
-          ],
-          if (_error != null) ...[
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: cockpitGradientDecoration(CockpitColors.gradRose),
-              child: Text(_error!, style: const TextStyle(color: CockpitColors.roseText)),
-            ),
-          ],
-          if (_generatedPlan != null) ...[
-            const SizedBox(height: 22),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: cockpitCardDecoration(borderColor: CockpitColors.mint.withValues(alpha: 0.5)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          (_generatedPlan!['title'] ?? 'Generated Trip').toString(),
-                          style: GoogleFonts.outfit(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w700,
-                            color: CockpitColors.bright,
-                          ),
-                        ),
-                      ),
-                      FilledButton.icon(
-                        onPressed: _saving ? null : _saveTrip,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: CockpitColors.mint,
-                          foregroundColor: CockpitColors.mintInk,
-                          shape: const StadiumBorder(),
-                        ),
-                        icon: const Icon(Icons.bookmark_add_rounded, size: 18),
-                        label: Text(_saving ? 'Saving...' : 'Save Trip'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text((_generatedPlan!['summary'] ?? '').toString(),
-                      style: const TextStyle(color: CockpitColors.softText)),
-                  const SizedBox(height: 14),
-                  CockpitRouteCanvas(
-                    originLabel: _originCtrl.text.trim(),
-                    destinationLabel: _destCtrl.text.trim(),
-                    height: 155,
-                  ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 8,
-                    children: [
-                      Text('Distance: ${_generatedPlan!['totalDistance']}',
-                          style: monoStyle(color: CockpitColors.cyan)),
-                      Text('Duration: ${_generatedPlan!['estimatedDuration']}',
-                          style: monoStyle(color: CockpitColors.cyan)),
-                      Text(
-                        'Est. Budget: ${formatCurrency((_generatedPlan!['estimatedBudget'] as num?) ?? 0, _currency)}',
-                        style: monoStyle(color: CockpitColors.mint),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildBudgetBreakdown(_generatedPlan!),
-                  const SizedBox(height: 18),
-                  for (final rawDay in (_generatedPlan!['itineraryDays'] as List? ?? const <dynamic>[])) ...[
+              const SizedBox(height: 22),
+
+              // Trip Form — strictly left-aligned full-width responsive grid
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: cockpitCardDecoration(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      'Day ${(rawDay as Map)['day']}: ${rawDay['theme']}',
+                      'Trip Parameters',
                       style: GoogleFonts.outfit(
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: CockpitColors.mint,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    for (final rawStop in (rawDay['stops'] as List? ?? const <dynamic>[]))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6, left: 8),
-                        child: Text(
-                          '• ${(rawStop as Map)['time']} — ${rawStop['name']} (${rawStop['category']}): ${rawStop['description']}',
-                          style: const TextStyle(fontSize: 13, color: CockpitColors.text),
-                        ),
-                      ),
-                    const SizedBox(height: 10),
-                  ],
-                  if (checklist.isNotEmpty) ...[
-                    const Divider(color: CockpitColors.border, height: 24),
-                    Text(
-                      'Pre-Trip Checklist (${checklist.length})',
-                      style: GoogleFonts.outfit(
-                        fontSize: 15.5,
                         fontWeight: FontWeight.w600,
                         color: CockpitColors.bright,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final item in checklist)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: CockpitColors.surfaceLow,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: CockpitColors.border),
+                    const SizedBox(height: 16),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth >= 560) {
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _originCtrl,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Origin City',
+                                    prefixIcon: Icon(Icons.my_location_rounded,
+                                        size: 18, color: CockpitColors.mint),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: TextField(
+                                  controller: _destCtrl,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Destination',
+                                    prefixIcon: Icon(Icons.location_on_rounded,
+                                        size: 18, color: CockpitColors.cyan),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+                        return Column(
+                          children: [
+                            TextField(
+                              controller: _originCtrl,
+                              decoration: const InputDecoration(
+                                labelText: 'Origin City',
+                                prefixIcon: Icon(Icons.my_location_rounded,
+                                    size: 18, color: CockpitColors.mint),
+                              ),
                             ),
-                            child: Text(
-                              '${(item as Map)['category'] ?? 'Item'}: ${item['label'] ?? ''}',
-                              style: const TextStyle(fontSize: 12, color: CockpitColors.text),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _destCtrl,
+                              decoration: const InputDecoration(
+                                labelText: 'Destination',
+                                prefixIcon: Icon(Icons.location_on_rounded,
+                                    size: 18, color: CockpitColors.cyan),
+                              ),
                             ),
-                          ),
-                      ],
+                          ],
+                        );
+                      },
                     ),
-                  ],
-                  if (safetyTips.isNotEmpty) ...[
-                    const Divider(color: CockpitColors.border, height: 24),
-                    Text(
-                      'Safety & Road Tips',
-                      style: GoogleFonts.outfit(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                        color: CockpitColors.cyan,
+                    const SizedBox(height: 16),
+                    // Full-width responsive grid for Date / Days / Travelers / Vehicle / Budget / Currency
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        const gap = 14.0;
+                        final cols = constraints.maxWidth >= 920
+                            ? 6
+                            : constraints.maxWidth >= 560
+                                ? 3
+                                : 2;
+                        final fieldW = (constraints.maxWidth - gap * (cols - 1)) / cols;
+                        return Wrap(
+                          spacing: gap,
+                          runSpacing: 14,
+                          children: [
+                            SizedBox(
+                              width: fieldW,
+                              child: TextField(
+                                controller: _startDateCtrl,
+                                decoration: const InputDecoration(
+                                  labelText: 'Start Date',
+                                  hintText: 'YYYY-MM-DD',
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: fieldW,
+                              child: DropdownButtonFormField<int>(
+                                value: _days,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: 'Days'),
+                                items: [
+                                  for (int i = 1; i <= 14; i++)
+                                    DropdownMenuItem(value: i, child: Text('$i days'))
+                                ],
+                                onChanged: (v) => setState(() => _days = v ?? 3),
+                              ),
+                            ),
+                            SizedBox(
+                              width: fieldW,
+                              child: DropdownButtonFormField<int>(
+                                value: _travelers,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: 'Travelers'),
+                                items: [
+                                  for (int i = 1; i <= 10; i++)
+                                    DropdownMenuItem(value: i, child: Text('$i'))
+                                ],
+                                onChanged: (v) => setState(() => _travelers = v ?? 2),
+                              ),
+                            ),
+                            SizedBox(
+                              width: fieldW,
+                              child: DropdownButtonFormField<String>(
+                                value: _vehicleMode,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: 'Vehicle Mode'),
+                                items: const [
+                                  'EV',
+                                  'Hybrid',
+                                  'Petrol/Diesel',
+                                  'Motorcycle',
+                                  'Transit/Flight'
+                                ]
+                                    .map((m) => DropdownMenuItem(
+                                          value: m,
+                                          child: Text(m, overflow: TextOverflow.ellipsis),
+                                        ))
+                                    .toList(),
+                                onChanged: (v) => setState(() => _vehicleMode = v ?? 'EV'),
+                              ),
+                            ),
+                            SizedBox(
+                              width: fieldW,
+                              child: DropdownButtonFormField<String>(
+                                value: _budgetTier,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: 'Budget Tier'),
+                                items: const ['Budget', 'Moderate', 'Comfort', 'Luxury']
+                                    .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                                    .toList(),
+                                onChanged: (v) => setState(() => _budgetTier = v ?? 'Moderate'),
+                              ),
+                            ),
+                            SizedBox(
+                              width: fieldW,
+                              child: DropdownButtonFormField<String>(
+                                value: _currency,
+                                isExpanded: true,
+                                decoration: const InputDecoration(labelText: 'Currency'),
+                                items: const ['INR', 'USD', 'EUR', 'GBP', 'AUD', 'CAD']
+                                    .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                                    .toList(),
+                                onChanged: (v) => setState(() => _currency = v ?? 'INR'),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _interestsCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Interests & style',
+                        hintText: 'e.g. Scenic viewpoints, cafes, EV fast chargers',
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    for (final tip in safetyTips)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: _notesCtrl,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        labelText: 'Additional notes',
+                        hintText: 'Rest preferences, toll routes, luggage or pet needs...',
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: _generating ? null : _generate,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: CockpitColors.mint,
+                        foregroundColor: CockpitColors.mintInk,
+                        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
+                        shape: const StadiumBorder(),
+                      ),
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                      label: Text(
+                        _generating ? 'Generating...' : 'Generate Itinerary',
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_generating) ...[
+                const SizedBox(height: 18),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: cockpitCardDecoration(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: CockpitColors.mint),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(_stageMessage,
+                                style: const TextStyle(color: CockpitColors.bright)),
+                          ),
+                          Text('$_progress%',
+                              style: monoStyle(size: 12, color: CockpitColors.mint)),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: LinearProgressIndicator(
+                          value: _progress / 100.0,
+                          minHeight: 7,
+                          color: CockpitColors.mint,
+                          backgroundColor: CockpitColors.surfaceLow,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: cockpitGradientDecoration(
+                    CockpitColors.gradRose,
+                    borderColor: CockpitColors.rose.withValues(alpha: 0.4),
+                    radius: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline_rounded,
+                          size: 18, color: CockpitColors.roseText),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(_error!,
+                            style: const TextStyle(color: CockpitColors.roseText, fontSize: 13)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (_generatedPlan != null) ...[
+                const SizedBox(height: 22),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: cockpitCardDecoration(
+                      borderColor: CockpitColors.mint.withValues(alpha: 0.5)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          spacing: 14,
+                          runSpacing: 12,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Icon(Icons.shield_outlined, size: 15, color: CockpitColors.cyan),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                tip.toString(),
-                                style: const TextStyle(fontSize: 12.5, color: CockpitColors.softText),
+                            Text(
+                              (_generatedPlan!['title'] ?? 'Generated Trip').toString(),
+                              style: GoogleFonts.outfit(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                color: CockpitColors.bright,
                               ),
+                            ),
+                            FilledButton.icon(
+                              onPressed: _saving ? null : _saveTrip,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: CockpitColors.mint,
+                                foregroundColor: CockpitColors.mintInk,
+                                shape: const StadiumBorder(),
+                              ),
+                              icon: const Icon(Icons.bookmark_add_rounded, size: 18),
+                              label: Text(_saving ? 'Saving...' : 'Save Trip'),
                             ),
                           ],
                         ),
                       ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
+                      const SizedBox(height: 8),
+                      Text((_generatedPlan!['summary'] ?? '').toString(),
+                          style: const TextStyle(color: CockpitColors.softText)),
+                      const SizedBox(height: 16),
+                      CockpitRouteCanvas(
+                        originLabel: _originCtrl.text.trim(),
+                        destinationLabel: _destCtrl.text.trim(),
+                        height: 165,
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 18,
+                        runSpacing: 8,
+                        children: [
+                          Text('Distance: ${_generatedPlan!['totalDistance']}',
+                              style: monoStyle(color: CockpitColors.cyan)),
+                          Text('Duration: ${_generatedPlan!['estimatedDuration']}',
+                              style: monoStyle(color: CockpitColors.cyan)),
+                          Text(
+                            'Est. Budget: ${formatCurrency((_generatedPlan!['estimatedBudget'] as num?) ?? 0, _currency)}',
+                            style: monoStyle(color: CockpitColors.mint),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      _buildBudgetBreakdown(_generatedPlan!),
+                      const SizedBox(height: 20),
+                      for (final rawDay in (_generatedPlan!['itineraryDays'] as List? ??
+                          const <dynamic>[])) ...[
+                        Text(
+                          'Day ${(rawDay as Map)['day']}: ${rawDay['theme']}',
+                          style: GoogleFonts.outfit(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: CockpitColors.mint,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        for (final rawStop
+                            in (rawDay['stops'] as List? ?? const <dynamic>[]))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6, left: 8),
+                            child: Text(
+                              '• ${(rawStop as Map)['time']} — ${rawStop['name']} (${rawStop['category']}): ${rawStop['description']}',
+                              style: const TextStyle(fontSize: 13, color: CockpitColors.text),
+                            ),
+                          ),
+                        const SizedBox(height: 10),
+                      ],
+                      if (checklist.isNotEmpty) ...[
+                        const Divider(color: CockpitColors.border, height: 26),
+                        Text(
+                          'Pre-Trip Checklist (${checklist.length})',
+                          style: GoogleFonts.outfit(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w600,
+                            color: CockpitColors.bright,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final item in checklist)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: CockpitColors.surfaceLow,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: CockpitColors.border),
+                                ),
+                                child: Text(
+                                  '${(item as Map)['category'] ?? 'Item'}: ${item['label'] ?? ''}',
+                                  style: const TextStyle(
+                                      fontSize: 12, color: CockpitColors.text),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (safetyTips.isNotEmpty) ...[
+                        const Divider(color: CockpitColors.border, height: 26),
+                        Text(
+                          'Safety & Road Tips',
+                          style: GoogleFonts.outfit(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w600,
+                            color: CockpitColors.cyan,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final tip in safetyTips)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.shield_outlined,
+                                    size: 15, color: CockpitColors.cyan),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    tip.toString(),
+                                    style: const TextStyle(
+                                        fontSize: 12.5, color: CockpitColors.softText),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

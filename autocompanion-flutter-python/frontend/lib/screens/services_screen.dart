@@ -85,18 +85,24 @@ class _ServicesScreenState extends State<ServicesScreen> {
           s.notes.toLowerCase().contains(q);
     }).toList();
 
+    final pad = MediaQuery.of(context).size.width >= 720 ? 28.0 : 16.0;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: cockpitGradientDecoration(
-              CockpitColors.gradEmerald,
-              borderColor: CockpitColors.emerald.withValues(alpha: 0.3),
-            ),
-            child: Wrap(
+      padding: EdgeInsets.all(pad),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1280),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: cockpitGradientDecoration(
+                  CockpitColors.gradEmerald,
+                  borderColor: CockpitColors.emerald.withValues(alpha: 0.3),
+                ),
+                child: Wrap(
               spacing: 14,
               runSpacing: 12,
               alignment: WrapAlignment.spaceBetween,
@@ -181,12 +187,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
           const SizedBox(height: 18),
 
           // Filters
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
               Wrap(
                 spacing: 6,
                 children: [
@@ -239,6 +247,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 ],
               ),
             ],
+          ),
           ),
           const SizedBox(height: 18),
 
@@ -361,7 +370,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   ),
               ],
             ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

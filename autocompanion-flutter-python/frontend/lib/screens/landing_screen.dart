@@ -177,17 +177,18 @@ class LandingScreen extends StatelessWidget {
                                 left: 18,
                                 child: CompassOrbitGraphic(size: 74),
                               ),
-                              const Positioned(
-                                top: 14,
-                                right: 14,
-                                width: 230,
-                                child: CockpitRouteCanvas(
-                                  originLabel: '',
-                                  destinationLabel: '',
-                                  height: 92,
-                                  showBackground: false,
+                              if (wide && constraints.maxWidth >= 980)
+                                const Positioned(
+                                  top: 14,
+                                  right: 14,
+                                  width: 210,
+                                  child: CockpitRouteCanvas(
+                                    originLabel: '',
+                                    destinationLabel: '',
+                                    height: 86,
+                                    showBackground: false,
+                                  ),
                                 ),
-                              ),
                               Positioned(
                                 bottom: 22,
                                 left: 22,
@@ -273,14 +274,16 @@ class LandingScreen extends StatelessWidget {
                         ),
                       ];
                       if (constraints.maxWidth > 760) {
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (int i = 0; i < cards.length; i++) ...[
-                              Expanded(child: cards[i]),
-                              if (i < cards.length - 1) const SizedBox(width: 18),
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (int i = 0; i < cards.length; i++) ...[
+                                Expanded(child: cards[i]),
+                                if (i < cards.length - 1) const SizedBox(width: 18),
+                              ],
                             ],
-                          ],
+                          ),
                         );
                       }
                       return Column(
@@ -310,100 +313,110 @@ class LandingScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      final cols = constraints.maxWidth > 900
-                          ? 3
-                          : constraints.maxWidth > 580
-                              ? 2
-                              : 1;
+                      Widget buildRouteCard(RouteTemplate tpl) => Container(
+                            decoration: cockpitCardDecoration(),
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  height: 200,
+                                  width: double.infinity,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Image.asset(tpl.imageAsset, fit: BoxFit.cover),
+                                      Container(
+                                        decoration: const BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.bottomCenter,
+                                            end: Alignment.topCenter,
+                                            colors: [
+                                              Color(0xD800110C),
+                                              Colors.transparent,
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        bottom: 12,
+                                        left: 14,
+                                        right: 14,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(tpl.distance,
+                                                style: monoStyle(
+                                                    color: CockpitColors.bright)),
+                                            Text(tpl.daysLabel,
+                                                style: monoStyle(
+                                                    color: CockpitColors.cyan)),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(18),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        tpl.title,
+                                        style: GoogleFonts.outfit(
+                                          fontSize: 16.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: CockpitColors.bright,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        tpl.subtitle,
+                                        style: const TextStyle(
+                                            fontSize: 13,
+                                            color: CockpitColors.muted),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        tpl.draft.vehicleMode,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: CockpitColors.emerald,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+
+                      if (constraints.maxWidth > 900) {
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (int i = 0; i < routeTemplates.length; i++) ...[
+                                Expanded(child: buildRouteCard(routeTemplates[i])),
+                                if (i < routeTemplates.length - 1)
+                                  const SizedBox(width: 18),
+                              ],
+                            ],
+                          ),
+                        );
+                      }
+
+                      final cols = constraints.maxWidth > 580 ? 2 : 1;
                       final cardW = (constraints.maxWidth - (cols - 1) * 18) / cols;
                       return Wrap(
                         spacing: 18,
                         runSpacing: 18,
                         children: [
                           for (final tpl in routeTemplates)
-                            SizedBox(
-                              width: cardW,
-                              child: Container(
-                                decoration: cockpitCardDecoration(),
-                                clipBehavior: Clip.antiAlias,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    SizedBox(
-                                      height: 200,
-                                      width: double.infinity,
-                                      child: Stack(
-                                        fit: StackFit.expand,
-                                        children: [
-                                          Image.asset(tpl.imageAsset, fit: BoxFit.cover),
-                                          Container(
-                                            decoration: const BoxDecoration(
-                                              gradient: LinearGradient(
-                                                begin: Alignment.bottomCenter,
-                                                end: Alignment.topCenter,
-                                                colors: [
-                                                  Color(0xD800110C),
-                                                  Colors.transparent,
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                          Positioned(
-                                            bottom: 12,
-                                            left: 14,
-                                            right: 14,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(tpl.distance,
-                                                    style: monoStyle(
-                                                        color: CockpitColors.bright)),
-                                                Text(tpl.daysLabel,
-                                                    style: monoStyle(
-                                                        color: CockpitColors.cyan)),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.all(18),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            tpl.title,
-                                            style: GoogleFonts.outfit(
-                                              fontSize: 16.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: CockpitColors.bright,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            tpl.subtitle,
-                                            style: const TextStyle(
-                                                fontSize: 13,
-                                                color: CockpitColors.muted),
-                                          ),
-                                          const SizedBox(height: 10),
-                                          Text(
-                                            tpl.draft.vehicleMode,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: CockpitColors.emerald,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                            SizedBox(width: cardW, child: buildRouteCard(tpl)),
                         ],
                       );
                     },

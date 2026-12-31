@@ -142,19 +142,25 @@ class _MapsScreenState extends State<MapsScreen> {
           m.waypoints.any((w) => w.toLowerCase().contains(q));
     }).toList();
 
+    final pad = MediaQuery.of(context).size.width >= 720 ? 28.0 : 16.0;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Gradient Header Banner
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: cockpitGradientDecoration(
-              CockpitColors.gradCyan,
-              borderColor: CockpitColors.cyan.withValues(alpha: 0.3),
-            ),
-            child: Wrap(
+      padding: EdgeInsets.all(pad),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1280),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Gradient Header Banner
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: cockpitGradientDecoration(
+                  CockpitColors.gradCyan,
+                  borderColor: CockpitColors.cyan.withValues(alpha: 0.3),
+                ),
+                child: Wrap(
               spacing: 14,
               runSpacing: 12,
               alignment: WrapAlignment.spaceBetween,
@@ -485,7 +491,9 @@ class _MapsScreenState extends State<MapsScreen> {
                   ),
               ],
             ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
