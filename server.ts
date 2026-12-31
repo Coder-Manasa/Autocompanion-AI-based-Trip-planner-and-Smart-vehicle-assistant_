@@ -3,7 +3,6 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
-import { mountMicroservicesRoutes } from './microservices-backend.ts';
 
 dotenv.config();
 
@@ -80,8 +79,6 @@ function getErrorStatus(err: unknown): { status: number; message: string } {
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ ok: true });
 });
-
-mountMicroservicesRoutes(app);
 
 app.post('/api/trips/plan', async (req: Request, res: Response) => {
   try {
